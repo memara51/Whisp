@@ -1,7 +1,29 @@
 <!doctype html>
 <html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Whisp</title>
+  </head>
   <body>
     <h1>Whisp Test</h1>
+    <p id="status">Starting...</p>
+
+    <div id="invite" hidden>
+      <p>Send this link to the person you want to talk to. It only works for one person, and stops working when you close this page.</p>
+      <input id="invite-link" readonly size="80" />
+      <button id="share-btn">Copy / share link</button>
+    </div>
+
+    <p>Safety code (optional, compare out loud): <code id="safety-code">-</code></p>
+
+    <div id="log"></div>
+
+    <form id="chat-form" hidden>
+      <input id="message" autocomplete="off" placeholder="Type a message" />
+      <button type="submit">Send</button>
+    </form>
+
     <script type="module" src="main.js"></script>
   </body>
 </html>

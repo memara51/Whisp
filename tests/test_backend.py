@@ -82,23 +82,27 @@ async def main():
     "Third participant (Joe) rejected"
     )
 
-    # TEST 5: Send a message and test echo
-    message = "Hello from Alice!"
+    # TEST 5: Server relays Alice's message to Bob (and not back to Alice)
+    message = json.dumps({"type": "msg", "iv": "x", "ct": "y", "seq": 0})
 
     await alice.send(message)
 
     response = await asyncio.wait_for(
-        alice.recv(),
+        bob.recv(),
         timeout=5
     )
 
-    expected = f"Server received: {message}"
-
-    assert response == expected, (
-        f"Expected {expected!r}, received {response!r}"
+    assert response == message, (
+        f"Expected {message!r}, received {response!r}"
     )
 
-    print("PASS: Alice sent a message and received the echo")
+    print("PASS: Alice's message was relayed to Bob unchanged")
+
+    try:
+        await asyncio.wait_for(alice.recv(), timeout=0.5)
+        raise AssertionError("FAIL: Alice got her own message back")
+    except asyncio.TimeoutError:
+        print("PASS: Sender does not receive their own message")
 
     # TEST 6: Alice disconnects
     await alice.close()
@@ -125,6 +129,23 @@ async def main():
         "fake-room-123",
         "Nonexistent room is rejected"
     )
+
+    # TEST 10: Room lookup endpoint
+    other_room = create_room()
+    with urlopen(f"{BASE_HTTP}/api/rooms/{other_room}", timeout=5) as response:
+        assert json.loads(response.read())["exists"] is True
+    with urlopen(f"{BASE_HTTP}/api/rooms/{room_id}", timeout=5) as response:
+        assert json.loads(response.read())["exists"] is False
+    print("PASS: Room lookup reports open and destroyed rooms correctly")
+
+    # TEST 11: Oversized messages close the connection
+    carol = await websockets.connect(f"{BASE_WS}/ws/{other_room}")
+    await carol.send("A" * 20000)
+    try:
+        await asyncio.wait_for(carol.recv(), timeout=5)
+        raise AssertionError("FAIL: oversized message was accepted")
+    except ConnectionClosed:
+        print("PASS: Oversized message closes the connection")
 
     print("\n========== ALL TESTS PASSED ==========\n")
 

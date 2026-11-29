@@ -1,9 +1,13 @@
 from fastapi import FastAPI
-from rooms import generate_room_id
 from rooms import rooms
+from rooms import create_room as new_room, room_is_open, mark_joined, destroy_room
 from fastapi import WebSocket, WebSocketDisconnect
 app=FastAPI()
 from fastapi.middleware.cors import CORSMiddleware
+
+# The server is only a relay. It never sees the invite secret or any keys
+# besides public ones, so anything bigger than this isn't a real Whisp message.
+MAX_MESSAGE_BYTES=16384
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,25 +27,33 @@ async def status():
 
 @app.post("/api/rooms")
 async def create_room():
-    room_id=generate_room_id()
-    rooms[room_id]=[]
+    room_id=new_room()
     return {"room_id":room_id}
 
 
 @app.websocket("/ws/{room_id}")
 async def websocket_endpoint(websocket: WebSocket, room_id: str):
 
-    if room_id in rooms:
+    if room_is_open(room_id):
 
         if len(rooms[room_id]) < 2:
             await websocket.accept()
 
             rooms[room_id].append(websocket)
+            mark_joined(room_id)
 
             try:
                 while True:
                     data = await websocket.receive_text()
-                    for connection in rooms[room_id]:
+
+                    if len(data.encode()) > MAX_MESSAGE_BYTES:
+                        await websocket.close(
+                            code=1009,
+                            reason="Message too large"
+                        )
+                        raise WebSocketDisconnect()
+
+                    for connection in rooms.get(room_id, []):
                         if connection is websocket:
                             continue
                         await connection.send_text(data)
@@ -49,7 +61,7 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
             except WebSocketDisconnect:
                 print("Client disconnected")
 
-                connections = rooms.pop(room_id, [])
+                connections = destroy_room(room_id)
 
                 for connection in connections:
                     if connection is not websocket:
@@ -72,4 +84,4 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str):
 
 @app.get("/api/rooms/{room_id}")
 async def check_room(room_id: str):
-    return {"exists": room_id in rooms}
+    return {"exists": room_is_open(room_id)}
