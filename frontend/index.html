@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Whisp | Private Messaging</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="welcome">
+      <h1>Whisp</h1>
+
+      <p>Private conversations.No accounts. No stored messages.</p>
+
+      <h2>Private messaging, made simple</h2>
+
+      <p>Start an encrypted conversation with someone. No sign-up required.</p>
+
+      <button id="create-chat-btn" type="button">Create a Secure Chat</button>
+
+      <p>End-to-end encrypted · No accounts · No message storage</p>
+    </main>
+    <p id="status">Starting...</p>
+
+    <div id="invite" hidden>
+      <p>
+        Send this link to the person you want to talk to. It only works for one
+        person, and stops working when you close this page.
+      </p>
+      <input id="invite-link" readonly size="80" />
+      <button id="share-btn">Copy / share link</button>
+    </div>
+
+    <p>
+      Safety code (optional, compare out loud): <code id="safety-code">-</code>
+    </p>
+
+    <div id="log"></div>
+
+    <form id="chat-form" hidden>
+      <input id="message" autocomplete="off" placeholder="Type a message" />
+      <button type="submit">Send</button>
+    </form>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+*{
+    box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+  color: #f1f5f9;
+  background: #080e1b;
+}
+#welcome {
+    width: 100%;
+    max-width: 650px;
+    padding: 60px 35px;
+    text-align: center;
+    background: #111c30;
+    border: 1px solid #263650;
+    border-radius: 20px;
+}
+
+/* Main title */
+#welcome h1 {
+  margin: 0 0 18px;
+  font-size: 64px;
+  letter-spacing: -3px;
+}
+
+/* Headings */
+#welcome h2 {
+  margin-top: 40px;
+  font-size: 27px;
+}
+
+/* Paragraphs */
+#welcome p {
+  color: #a8b6ca;
+  line-height: 1.7;
+}
+
+/* Create chat button */
+#create-chat-btn {
+  margin-top: 25px;
+  padding: 16px 30px;
+  border: none;
+  border-radius: 9px;
+  background: #3478f6;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#create-chat-btn:hover {
+  background: #5590ff;
+}
+
+/* Status text */
+#status {
+  color: #a8b6ca;
+  text-align: center;
+}
