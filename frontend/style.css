@@ -1,5 +1,27 @@
-*{
-    box-sizing: border-box;
+/* ---------- Reset & base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #070b14;
+  --surface: #111a2c;
+  --surface-2: #16213a;
+  --border: #253255;
+  --text: #f1f5f9;
+  --text-dim: #93a1bd;
+  --accent: #3478f6;
+  --accent-hover: #5590ff;
+  --accent-soft: rgba(52, 120, 246, 0.14);
+  --good: #34d399;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -10,58 +32,475 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  font-family: Arial, sans-serif;
-  color: #f1f5f9;
-  background: #080e1b;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto,
+    Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  position: relative;
+  overflow-x: hidden;
 }
+
+/* Soft glowing backdrop, purely decorative */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+      650px circle at 18% 12%,
+      rgba(52, 120, 246, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      600px circle at 85% 88%,
+      rgba(52, 211, 153, 0.1),
+      transparent 55%
+    ),
+    var(--bg);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 650px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  animation: rise 0.5s ease both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Welcome screen ---------- */
 #welcome {
-    width: 100%;
-    max-width: 650px;
-    padding: 60px 35px;
-    text-align: center;
-    background: #111c30;
-    border: 1px solid #263650;
-    border-radius: 20px;
+  width: 100%;
+  padding: 56px 36px;
+  text-align: center;
 }
 
 /* Main title */
 #welcome h1 {
-  margin: 0 0 18px;
-  font-size: 64px;
-  letter-spacing: -3px;
+  margin: 0 0 14px;
+  font-size: 56px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  background: linear-gradient(135deg, #ffffff, #9db6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  margin: 0 0 8px;
 }
 
 /* Headings */
 #welcome h2 {
-  margin-top: 40px;
-  font-size: 27px;
+  margin-top: 36px;
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 /* Paragraphs */
 #welcome p {
-  color: #a8b6ca;
+  color: var(--text-dim);
   line-height: 1.7;
+  margin: 0 0 6px;
 }
 
 /* Create chat button */
 #create-chat-btn {
-  margin-top: 25px;
-  padding: 16px 30px;
+  margin-top: 26px;
+  padding: 16px 34px;
   border: none;
-  border-radius: 9px;
-  background: #3478f6;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent), #2a63d6);
   color: white;
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 10px 30px -8px rgba(52, 120, 246, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease,
+    opacity 0.15s ease;
 }
 
-#create-chat-btn:hover {
-  background: #5590ff;
+#create-chat-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px -8px rgba(52, 120, 246, 0.75);
 }
 
-/* Status text */
+#create-chat-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+#create-chat-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  box-shadow: none;
+}
+
+.feature-pills {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pill {
+  font-size: 13px;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  padding: 7px 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ---------- Chat visibility only ---------- */
+#welcome:not([hidden]) ~ section {
+  display: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+  #welcome {
+    padding: 40px 22px;
+  }
+
+  #welcome h1 {
+    font-size: 42px;
+  }
+
+  #welcome h2 {
+    font-size: 20px;
+  }
+}
+
+/* ---------- Chat message alignment: step 1 ---------- */
+#log {
+  display: flex;
+  flex-direction: column;
+}
+
+#log > [data-sender="me"] {
+  align-self: flex-end;
+}
+
+#log > [data-sender="them"] {
+  align-self: flex-start;
+}
+
+/* ---------- Invite screen styling: step 2 ---------- */
+.app-shell > section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Connection status */
+.app-shell > section > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
 #status {
-  color: #a8b6ca;
+  color: var(--text-dim);
   text-align: center;
+  margin: 0;
+  font-size: 14.5px;
+}
+
+#status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(52, 120, 246, 0.6);
+  animation: pulse 2s ease-in-out infinite;
+  transition: background 0.2s ease;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(52, 120, 246, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(52, 120, 246, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 120, 246, 0);
+  }
+}
+
+#status-dot.connected {
+  background: var(--good);
+  animation: none;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+}
+
+#status-dot.error {
+  background: #f87171;
+  animation: none;
+  box-shadow: none;
+}
+
+#status-dot.idle {
+  background: var(--text-dim);
+  animation: none;
+  box-shadow: none;
+}
+
+/* Invitation link card */
+#invite[hidden] {
+  display: none;
+}
+
+#invite {
+  padding: 20px 22px;
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  animation: rise 0.35s ease both;
+}
+
+#invite > p {
+  margin: 0 0 14px;
+  color: var(--text-dim);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+#invite > div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#invite-link {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #0b1222;
+  color: var(--text);
+  font-size: 13.5px;
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+#invite-link:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#share-btn {
+  flex: 0 0 auto;
+  padding: 12px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: white;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+#share-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+/* Optional safety code */
+.app-shell > section > p {
+  text-align: center;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+#safety-code {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 7px;
+  color: var(--good);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 520px) {
+  #invite > div {
+    flex-direction: column;
+  }
+
+  #share-btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Chat window styling: step 3 ---------- */
+#log {
+  min-height: 220px;
+  max-height: 46vh;
+  overflow-y: auto;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  scroll-behavior: smooth;
+}
+
+/* Keep hidden working even though #log has display:flex above. */
+#log[hidden] {
+  display: none;
+}
+
+#log:empty::before {
+  content: 'Messages will appear here once you\'re connected.';
+  color: var(--text-dim);
+  font-size: 13.5px;
+  margin: auto;
+  text-align: center;
+}
+
+#log::-webkit-scrollbar {
+  width: 8px;
+}
+
+#log::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+}
+
+/* Keep the conversation grouped at the bottom when there are few messages. */
+#log > div:first-child {
+  margin-top: auto;
+}
+
+#log > div {
+  width: fit-content;
+  max-width: min(78%, 520px);
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 14.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  animation: rise 0.2s ease both;
+  box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.5);
+}
+
+/* The sender attributes are assigned by the existing message renderer. */
+#log > [data-sender="me"] {
+  background: linear-gradient(135deg, var(--accent), #2a63d6);
+  border-color: transparent;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+#log > [data-sender="them"] {
+  border-bottom-left-radius: 4px;
+}
+
+/* Message composer */
+#chat-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* Keep the form hidden when JavaScript sets its hidden property. */
+#chat-form[hidden] {
+  display: none;
+}
+
+#message {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+}
+
+#message::placeholder {
+  color: var(--text-dim);
+}
+
+#message:focus {
+  outline: none;
+}
+
+#chat-form button[type='submit'] {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+#chat-form button[type='submit']:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px) scale(1.03);
+}
+
+#chat-form button[type='submit'] svg {
+  display: block;
+}
+
+@media (max-width: 520px) {
+  #log {
+    min-height: 180px;
+    max-height: 52vh;
+    padding: 12px;
+  }
+
+  #log > div {
+    max-width: 88%;
+  }
 }

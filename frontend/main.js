@@ -18,6 +18,7 @@ import {
 
 // HTML elements
 const statusEl = document.getElementById('status');
+const statusDotEl = document.getElementById('status-dot');
 const welcomeEl = document.getElementById('welcome');
 const createChatBtn = document.getElementById('create-chat-btn');
 const inviteBox = document.getElementById('invite');
@@ -28,14 +29,22 @@ const logEl = document.getElementById('log');
 const form = document.getElementById('chat-form');
 const input = document.getElementById('message');
 
-function setStatus(text) {
+// state: 'connecting' (default, pulsing blue), 'connected' (green),
+// 'error' (red), or 'idle' (dim, nothing happening yet)
+function setStatus(text, state = 'connecting') {
   statusEl.textContent = text;
+  statusDotEl.classList.remove('connected', 'error', 'idle');
+  if (state !== 'connecting') {
+    statusDotEl.classList.add(state);
+  }
 }
 
-function addLine(who, text) {
+function addLine(text, mine) {
   const line = document.createElement('div');
-  line.textContent = `${who}: ${text}`;
+  line.dataset.sender = mine ? 'me' : 'them';
+  line.textContent = text;
   logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
 }
 
 // Create room through backend
@@ -67,7 +76,7 @@ async function setUP(invite = null) {
     inviteSecret = invite.inviteSecret;
 
     if (!(await checkRoomExists(room_id))) {
-      setStatus('This invite has expired or the chat already ended.');
+      setStatus('This invite has expired or the chat already ended.', 'error');
       return;
     }
   } else {
@@ -91,7 +100,7 @@ async function setUP(invite = null) {
         }
       } catch (error) {
         console.error(error);
-        setStatus('Could not copy or share the invite link.');
+        setStatus('Could not copy or share the invite link.', 'error');
       }
     };
   }
@@ -178,9 +187,9 @@ async function setUP(invite = null) {
               payload: await makeConfirmTag(session.confirmKey, myPublic),
             });
 
-            // Generate optional safety code
+            // Generate optional safety code (shown once the connection
+            // is actually verified, just below)
             safetyEl.textContent = await safetyCode(myPublic, peerPublic);
-            safetyEl.parentElement.hidden = false;
           } else if (envelope.type === 'confirm') {
             if (!session || verified) return;
 
@@ -193,6 +202,7 @@ async function setUP(invite = null) {
             if (!ok) {
               setStatus(
                 'Key check FAILED - someone may be tampering with this connection. Closing.',
+                'error',
               );
 
               socket.close(1000, 'Key confirmation failed');
@@ -205,8 +215,10 @@ async function setUP(invite = null) {
 
             inviteBox.hidden = true;
             form.hidden = false;
+            logEl.hidden = false;
+            safetyEl.parentElement.hidden = false;
 
-            setStatus('Secure connection established.');
+            setStatus('Secure connection established.', 'connected');
           } else if (envelope.type === 'msg') {
             if (!verified) return;
 
@@ -226,18 +238,21 @@ async function setUP(invite = null) {
 
             lastRecvSeq = envelope.seq;
 
-            addLine('Them', text);
+            addLine(text, false);
           }
         } catch (error) {
           console.error(error);
 
-          setStatus('Could not process a message from the other side.');
+          setStatus(
+            'Could not process a message from the other side.',
+            'error',
+          );
         }
       })
       .catch((error) => {
         console.error('Incoming message handler failed:', error);
 
-        setStatus('Could not process a message from the other side.');
+        setStatus('Could not process a message from the other side.', 'error');
       });
   };
 
@@ -259,11 +274,12 @@ async function setUP(invite = null) {
     // Hide chat elements
     form.hidden = true;
     inviteBox.hidden = true;
+    logEl.hidden = true;
     safetyEl.parentElement.hidden = true;
     safetyEl.textContent = '-';
 
     // Return to welcome page
-    setStatus('Chat ended. Create a new secure chat.');
+    setStatus('Chat ended. Create a new secure chat.', 'idle');
     welcomeEl.hidden = false;
     createChatBtn.disabled = false;
 
@@ -284,13 +300,13 @@ async function setUP(invite = null) {
         ...(await encryptMessage(session.aesKey, text, role, sendSeq++)),
       });
 
-      addLine('You', text);
+      addLine(text, true);
 
       input.value = '';
     } catch (error) {
       console.error(error);
 
-      setStatus('Could not send the message.');
+      setStatus('Could not send the message.', 'error');
     }
   };
 }
@@ -298,6 +314,8 @@ async function setUP(invite = null) {
 // Hide chat elements initially
 inviteBox.hidden = true;
 form.hidden = true;
+logEl.hidden = true;
+safetyEl.parentElement.hidden = true;
 
 // Read invitation exactly once
 let startingInvite = null;
@@ -308,7 +326,7 @@ try {
 } catch (error) {
   inviteReadFailed = true;
 
-  setStatus(error.message);
+  setStatus(error.message, 'error');
 }
 
 // Decide whether visitor is host or guest
@@ -322,14 +340,14 @@ if (inviteReadFailed) {
   setUP(startingInvite).catch((error) => {
     console.error(error);
 
-    setStatus(error.message || 'Could not join this chat.');
+    setStatus(error.message || 'Could not join this chat.', 'error');
 
     welcomeEl.hidden = false;
     createChatBtn.disabled = false;
   });
 } else {
   // NEW VISITOR: show welcome page
-  setStatus('Ready to create a secure chat.');
+  setStatus('Ready to create a secure chat.', 'idle');
 
   createChatBtn.addEventListener('click', async () => {
     createChatBtn.disabled = true;
@@ -342,7 +360,7 @@ if (inviteReadFailed) {
     } catch (error) {
       console.error(error);
 
-      setStatus('Could not create the chat. Please try again.');
+      setStatus('Could not create the chat. Please try again.', 'error');
 
       welcomeEl.hidden = false;
       createChatBtn.disabled = false;
